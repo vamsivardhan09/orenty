@@ -35,7 +35,7 @@ Visit `http://localhost:3000` to view the application.
 npm run build
 npm start
 ```
-Runs a clean production build (strict TypeScript, zero lint errors, 29 static pages pre-rendered).
+Runs a production build with strict TypeScript. All pages are pre-rendered. ESLint is not installed in this project, so linting is not part of the build.
 
 ---
 
@@ -44,13 +44,14 @@ Runs a clean production build (strict TypeScript, zero lint errors, 29 static pa
 | Route | Purpose | Audience | Primary CTA |
 |---|---|---|---|
 | `/` | Agency overview, client services preview, products, Startup Lab teaser | Everyone | Start a project |
-| `/software` / `/services` | Detailed breakdown of client software engineering, AI, web, and growth services | Clients | Start a project |
+| `/services` (`/software` redirects here) | Detailed breakdown of client software engineering, AI, web, and growth services | Clients | Start a project |
 | `/products` | Proprietary software suite index (SyncedIn, Fanbase, Job Pilot, Pujari.ai, G1 Mart) | Users, Partners | Join waitlist / Early access |
 | `/products/[slug]` | Deep-dive product pages with features, audience fit, and waitlist email capture | Users, Partners | Join waitlist |
 | `/lab` | **Startup Lab**: Live open challenges, 4-step co-builder model, ownership terms | Builders | Explore challenges |
-| `/lab/[slug]` | Dedicated challenge brief: problem, submission criteria, submit form | Builders | Submit solution |
+| `/lab/[slug]` (`/careers/[slug]` redirects here) | Dedicated challenge brief: problem, submission criteria, submit form | Builders | Submit solution |
 | `/apply` | Dedicated intake form for builders, challenge submissions, and custom venture ideas | Builders | Submit application |
 | `/work` | Case studies and delivered client solutions | Clients | Start a project |
+| `/careers` | How to work with Orenty; currently no open roles | Builders | See open challenges |
 | `/about` | Company mission, values, and founder story | Everyone | Start a project |
 | `/contact` | Project inquiry intake form with budget & timeline selection | Clients | Send enquiry |
 | `/privacy`, `/terms` | Privacy policy and terms of service | Everyone | — |
@@ -64,66 +65,69 @@ Runs a clean production build (strict TypeScript, zero lint errors, 29 static pa
 **Single Source of Truth**: All website copy, service details, product pitches, case studies, and lab challenges live in [`content/site.ts`](file:///content/site.ts).
 
 ### Adding a New Product
-Open [`content/site.ts`](file:///content/site.ts) and append an item to `siteContent.products`:
+Open [`content/site.ts`](content/site.ts) and add an item to `siteContent.products`:
 ```typescript
 {
   slug: 'my-new-product',
   name: 'Product Name',
-  tagline: '1-line high impact pitch.',
-  description: 'Detailed description of the problem solved...',
+  kind: 'own', // 'own' = our product (gets a waitlist), 'client' = built for a client
+  outcome: 'One short sentence on what it does for people.',
+  description: 'What it is and which problem it solves.',
   features: [
-    'Feature 1 specification',
-    'Feature 2 specification',
-    'Feature 3 specification',
+    { title: 'First feature', detail: 'What it does.' },
+    { title: 'Second feature', detail: 'What it does.' },
+    { title: 'Third feature', detail: 'What it does.' },
   ],
-  accentColor: '#8b5cf6', // Hex accent
-  status: 'building',     // 'live' | 'building' | 'idea'
-  ctaLabel: 'Join the waitlist',
-  ctaUrl: '/products/my-new-product',
+  audience: { forWho: '...', problemSolved: '...', keyBenefit: '...' },
+  accentColor: '#8b5cf6',
+  status: 'building', // 'live' | 'client' | 'beta' | 'building' | 'idea'
   category: 'Infrastructure',
+  previewImage: '/products/my-new-product.webp', // 16:10 screenshot saved in /public/products
+  websiteUrl: 'https://example.com', // the "Visit" button appears only while status is 'live'
 }
 ```
-*Because dynamic routes in `/app/products/[slug]/page.tsx` use `generateStaticParams()`, the new page `/products/my-new-product` is automatically pre-rendered at build time with matching theme glows and metadata!*
+The page `/products/my-new-product` is created at the next build. Add its logo in `components/ProductLogo.tsx`.
 
 ### Adding a New Startup Lab Challenge
-Open [`content/site.ts`](file:///content/site.ts) and append an item to `challengesList`:
+Open [`content/site.ts`](content/site.ts) and add an item to `challengesList`:
 ```typescript
 {
-  slug: 'real-time-collaboration-crtd',
-  code: 'CH-2607',
-  track: 'Engineering',
-  title: 'Real-Time CRDT State Synchronization',
-  reward: 'Co-founder Equity [CONFIRM] & Lead Role',
-  deadline: 'Rolling / Open',
-  problem: 'Detailed problem description...',
-  deliverable: 'Working GitHub repo + demo link + architecture notes',
-  criteria: [
-    'Zero conflict state resolution under high network latency',
-    'Clean idiomatic TypeScript / Rust implementation',
-    'Benchmark suite with >10,000 concurrent updates/sec'
-  ],
-  status: 'Open'
+  id: 'chal-07',
+  slug: 'real-time-collaboration-crdt',
+  code: 'CH-07',
+  title: 'Real-Time State Synchronization',
+  problem: 'One or two sentences describing the problem.',
+  brief: 'The same text, or a longer brief.',
+  track: 'Engineering', // 'Engineering' | 'Design' | 'Growth' | 'AI'
+  difficulty: 'Advanced', // 'Core' | 'Advanced' | 'Pioneer'
+  reward: 'Project Equity',
+  rewardPool: 'Project Equity',
+  deadline: 'Rolling Intake',
 }
 ```
-The challenge will immediately appear in the `/careers` filter browser and generate its own dedicated submission page at `/careers/real-time-collaboration-crtd`.
+It appears on `/lab`, gets its own page at `/lab/<slug>`, and is counted on the home page.
+
+### Showing a Case Study
+Client projects live in `siteContent.caseStudies`. Only items with `published: true` are shown on `/work`.
 
 ---
 
 ## 🎨 Design System & Tokens
 
 Defined in `app/globals.css` and `tailwind.config.ts`:
-- **Backgrounds**: `--bg: #05050A`, `--surface-1: #0A0A12`, `--surface-2: #10101B`, `--surface-3: #171726`
-- **Borders**: `--border: rgba(255,255,255,0.09)`, `--border-top: rgba(255,255,255,0.20)`
-- **Accents**: `--primary: #7C5CFF` (violet), `--primary-glow: #A78BFA`, `--secondary: #38D6FF` (cyan focus)
-- **Startup Lab Equity Accent**: `--warm: #FFB547` (amber, restricted exclusively to `/careers` equity elements)
-- **Typography**: Google variable fonts `Sora` (headings in sentence case) and `Inter` (body copy). Monospace headings and sci-fi brackets have been removed.
+- **Backgrounds**: `--bg` (near black), `--surface-2`, `--surface-3`
+- **Text**: `--text` (white), `--text-2`, `--text-3`. All pass WCAG AA contrast on the background.
+- **Lines**: `--border` and `--border-top` hairlines
+- **Colour**: the interface is black and white. Colour comes only from product logos, screenshots, and the status dots (`--live` green, `--warm` amber).
+- **Typography**: `Sora` for headings, `DM Sans` for body text
+- **Shared classes**: `.h1-hero`, `.h2-section`, `.h3-card`, `.sub-paragraph`, `.btn-primary`, `.btn-secondary`, `.btn-tertiary`, `.field`
 
 ---
 
 ## 🔐 Forms & Database (Supabase)
 
 Forms post to Next.js API Routes:
-- `/api/contact` → Client inquiries (supports name, email, phone, need, budget, message, honeypot)
+- `/api/contact` → Client inquiries and product waitlists (supports name, email, phone, need, budget, message, honeypot)
 - `/api/apply` → Challenge submissions & builder applications (supports name, email, portfolio, challenge, solution URL, notes, honeypot)
 
 ### Security & Spam Defense
@@ -149,37 +153,34 @@ Forms post to Next.js API Routes:
 
 ## 📊 Measured Benchmarks vs. Target
 
-| Benchmark Metric | Target | Measured / Result | Status |
-| :--- | :--- | :--- | :--- |
-| **Initial JS Per Route** | `< 200 KB gzipped` | **103 - 128 KB** (First Load JS) | **MET (Well under)** |
-| **Lazy 3D Chunk Size** | `< 600 KB gzipped` | **~105 KB gzipped** (367 KB uncompressed) | **MET** |
-| **Scene Triangles** | `< 200,000` | **~4,220 triangles** | **MET (2% of limit)** |
-| **Scene Draw Calls** | `< 100` | **3 draw calls** | **MET** |
-| **Hero Particles** | Max 5,000 | **180 desktop / 60 mobile** round soft dots | **MET** |
-| **Hero FPS (Desktop)** | `>= 55 fps` | **60 fps steady** | **MET** |
-| **Hero FPS (Mobile)** | `>= 30 fps` | **60 fps** | **MET** |
-| **Reduced Motion Support** | Mandatory | Instant static gradient fallback + animation pause | **MET** |
-| **Off-Screen Pause** | Mandatory | `IntersectionObserver` + `visibilitychange` pauses render loop | **MET** |
-| **Build & Lint Status** | Zero errors | **0 errors, 29 static pages generated** | **MET** |
+Production build, 31 December 2026. The phone figures are the middle of three runs in Chrome with a 4× slower processor and slow 4G (1.6 Mbit/s).
+
+| Benchmark | Target | Measured |
+| :--- | :--- | :--- |
+| Largest picture or text shown (LCP), phone | `< 2.5 s` | 0.8 to 1.0 s on `/`, `/services`, `/products`, `/products/syncedin`, `/lab` and `/contact` |
+| Layout shift (CLS), phone | `< 0.1` | 0 on the same pages |
+| Blocking time (TBT), phone | `< 200 ms` | 25 to 167 ms. Single runs varied from 0 to 280 ms |
+| First-load JavaScript per route | `< 200 KB` gzipped | 170 KB on `/`, 103 to 124 KB elsewhere |
+| 3D files, loaded after the page and only on computers | `< 600 KB` gzipped | about 240 KB |
+| Hero scene | `< 100` draw calls, `< 200,000` triangles | 1 draw call, 10,788 triangles |
+| Hero frame rate, computer | `>= 55 fps` | 60 fps |
+| Hero on phones and tablets | Static fallback | Still picture (`hero-mark.webp`, 11 KB), no 3D code |
+| Reduced motion | Respected | Still picture, no intro, no pinned scrolling |
+| Off screen or hidden tab | 3D paused | 0 draw calls |
+| Lighthouse scores | Performance `>= 85`, others `>= 95` | Not measured yet |
+| Build | No errors | No errors, 36 static pages |
 
 ---
 
-## 📋 [CONFIRM] Placeholders for the Founder
+## 📋 Checklist for the Founders
 
-The following items are marked `[CONFIRM]` in [`content/site.ts`](file:///content/site.ts) and page components. Update these with your verified business details prior to public marketing:
+Everything except the first two items is edited in [`content/site.ts`](content/site.ts).
 
-1. **Client Metrics & Proof Strip**:
-   - `[CONFIRM]` projects delivered (currently displayed as real verified count `4 products built` & `Startup Lab open`).
-   - `[CONFIRM]` client logos and case study metrics on `/work`.
-2. **Founder Profile & Photo**:
-   - Update `founder.name` and bio in [`content/site.ts`](file:///content/site.ts).
-   - Add founder photo to `/public/team/founder.jpg` to replace the initial avatar placeholder.
-3. **Contact Channels**:
-   - Replace WhatsApp phone number placeholder (`+919999999999`) in [`components/ContactForm.tsx`](file:///components/ContactForm.tsx) and [`content/site.ts`](file:///content/site.ts).
-   - Replace Calendly / Cal.com link placeholder (`https://cal.com/orenty`) with your actual booking URL.
-4. **Product Statuses & Launch URLs**:
-   - SyncedIn, Fanbase, Job Pilot, Pujari.ai are marked as `"In build [CONFIRM]"`. When ready for public beta or live launch, update `status: "live"` or `status: "beta"` in [`content/site.ts`](file:///content/site.ts).
-5. **Startup Lab Ownership / Equity Terms**:
-   - Confirm equity brackets and vesting schedules per challenge with your legal counsel before awarding formal stakes.
-6. **Social Links**:
-   - Connect active X / LinkedIn / GitHub handles in [`content/site.ts`](file:///content/site.ts).
+1. **Domain**: `orenty.in` should have only Vercel's `A` record. Extra `A` records from a parking or forwarding service make the address fail for some visitors.
+2. **Supabase**: set both environment variables in Vercel, then send a test message through each form and check that it arrives.
+3. **Startup Lab**: keep the challenge list current, and agree ownership terms with legal counsel before awarding any.
+4. **Case studies**: set `published: true` on an entry once the project can be named publicly.
+5. **Products**: when one launches, set `status: 'live'`. The badge and the "Visit" button update on every page.
+6. **Founders**: photos should be at least 600 × 600 px. Add each founder's own LinkedIn address.
+7. **WhatsApp**: the option stays hidden until `contact.whatsappNumber` is set (country code and digits only, for example `9198xxxxxxxx`).
+8. **Social links**: check the addresses in `footer.socials`.

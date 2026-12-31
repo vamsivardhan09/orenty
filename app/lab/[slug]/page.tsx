@@ -1,159 +1,106 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { challengesList } from '@/content/site';
-import GlassCard from '@/components/GlassCard';
-import Badge from '@/components/Badge';
+import { siteContent, challengesList } from '@/content/site';
+import PageHeader from '@/components/PageHeader';
+import Button from '@/components/Button';
 import ChallengeSubmissionForm from '@/components/ChallengeSubmissionForm';
-import { ArrowLeft, Calendar, Award, CheckCircle, FileCode, Layers } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return challengesList.map((chal) => ({
-    slug: chal.slug,
-  }));
+const deliverables = [
+  'A working prototype, GitHub repository, or runnable code sandbox.',
+  'A clear README: how it is built, how to run it, and the trade-offs you made.',
+  'Type safety, edge cases and error handling.',
+];
+
+const criteria = [
+  'Practical architecture without unnecessary dependencies.',
+  'Real-world speed and a polished user experience.',
+  'Clear reasoning, and interest in launching the product together.',
+];
+
+export function generateStaticParams() {
+  return challengesList.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const challenge = challengesList.find((c) => c.slug === slug);
-
-  if (!challenge) {
-    return { title: 'Challenge Not Found' };
-  }
+  if (!challenge) return { title: 'Challenge not found' };
 
   return {
-    title: `${challenge.code}: ${challenge.title} | Orenty Startup Lab`,
+    title: `${challenge.title}: Startup Lab challenge`,
     description: challenge.problem,
   };
+}
+
+function Checklist({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h2 className="mb-6 font-display text-2xl font-semibold tracking-tight text-white">{title}</h2>
+      <ul className="divide-y divide-border border-y border-border">
+        {items.map((item) => (
+          <li key={item} className="py-4 text-base leading-relaxed text-text-2">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default async function ChallengeDetailPage({ params }: Props) {
   const { slug } = await params;
   const challenge = challengesList.find((c) => c.slug === slug);
+  if (!challenge) notFound();
 
-  if (!challenge) {
-    notFound();
-  }
+  const facts = [
+    ['Track', challenge.track],
+    ['Level', challenge.difficulty],
+    ['Deadline', 'Rolling intake'],
+    ['Reward', 'Can earn ownership, terms set per challenge'],
+  ];
 
   return (
-    <div className="relative flex flex-col bg-bg min-h-screen text-text">
-      {/* Warm amber ambient glow */}
-      <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-warm/[0.06] blur-[160px]" />
+    <>
+      <PageHeader
+        title={challenge.title}
+        intro={challenge.problem}
+        back={{ label: 'All challenges', href: '/lab#challenges' }}
+      >
+        <Button href="#submit">
+          <span>Submit a solution</span>
+          <ArrowDown size={16} />
+        </Button>
+      </PageHeader>
 
-      <div className="relative z-10 mx-auto max-w-4xl px-6 lg:px-12 pt-16 pb-28 w-full">
-        {/* Back Link */}
-        <Link
-          href="/lab"
-          className="inline-flex items-center gap-2 text-sm text-text-3 hover:text-text transition-colors mb-8"
-        >
-          <ArrowLeft size={16} />
-          <span>Back to Startup Lab</span>
-        </Link>
-
-        {/* Challenge Header */}
-        <div className="mb-12">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="text-xs font-semibold text-warm uppercase tracking-wider bg-warm/10 px-3 py-1 rounded-pill border border-warm/30 font-mono">
-              {challenge.code}
-            </span>
-            <span className="text-xs font-semibold text-secondary uppercase tracking-wider bg-surface-3 px-3 py-1 rounded-pill border border-border">
-              {challenge.track}
-            </span>
-            <span className="text-xs font-medium text-text-3 uppercase tracking-wider bg-surface-3 px-3 py-1 rounded-pill border border-border">
-              {challenge.difficulty} Difficulty
-            </span>
-            <Badge variant="equity" className="text-xs">
-              {challenge.reward}
-            </Badge>
-          </div>
-
-          <h1 className="h1-hero text-text mb-6">
-            {challenge.title}
-          </h1>
-
-          <div className="flex items-center gap-6 text-sm text-text-2">
-            <div className="flex items-center gap-2">
-              <Calendar size={15} className="text-warm" />
-              <span>Milestone: {challenge.deadline}</span>
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-12">
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-7 border-t border-border py-9 lg:grid-cols-[1fr_1fr_1fr_2fr]">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="mb-1 text-[15px] text-text-3">{label}</dt>
+              <dd className="text-[17px] font-medium text-white">{value}</dd>
             </div>
-            <div className="flex items-center gap-2">
-              <Award size={15} className="text-warm" />
-              <span>Incentive: {challenge.reward}</span>
-            </div>
-          </div>
+          ))}
+        </dl>
+
+        <div className="grid gap-12 border-t border-border py-16 md:grid-cols-2 lg:gap-20 lg:py-20">
+          <Checklist title="What to send" items={deliverables} />
+          <Checklist title="How we judge it" items={criteria} />
         </div>
 
-        {/* 1. Problem Statement */}
-        <div className="mb-10 rounded-card border border-border bg-surface-2 p-8">
-          <span className="text-xs font-semibold uppercase tracking-wider text-warm block mb-2 font-mono">
-            PROBLEM STATEMENT
-          </span>
-          <h2 className="text-xl font-semibold text-text mb-3">
-            The core challenge to solve
-          </h2>
-          <p className="text-base text-text-2 leading-relaxed">
-            {challenge.problem}
-          </p>
-        </div>
-
-        {/* 2. Deliverables & Evaluation Criteria */}
-        <div className="mb-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <GlassCard className="p-7">
-            <div className="flex items-center gap-3 mb-4 text-warm">
-              <FileCode size={20} />
-              <h3 className="h3-card text-text">Expected Deliverables</h3>
-            </div>
-            <ul className="space-y-3 text-sm text-text-2">
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Working prototype, GitHub repository, or runnable code sandbox.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Clean README outlining architecture, setup commands, and trade-offs.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Type safety, edge-case coverage, and resilient error boundaries.</span>
-              </li>
-            </ul>
-          </GlassCard>
-
-          <GlassCard className="p-7">
-            <div className="flex items-center gap-3 mb-4 text-secondary">
-              <Layers size={20} />
-              <h3 className="h3-card text-text">Evaluation Criteria</h3>
-            </div>
-            <ul className="space-y-3 text-sm text-text-2">
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Pragmatic architecture without bloated dependencies or hype.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Real-world latency, execution speed, and UX polish.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>Clarity of reasoning and willingness to collaborate on product launch.</span>
-              </li>
-            </ul>
-          </GlassCard>
-        </div>
-
-        {/* 3. Submission Form */}
-        <div id="submit" className="scroll-mt-20">
+        <div id="submit" className="pb-24 lg:pb-32">
           <ChallengeSubmissionForm
             challengeCode={challenge.code}
             challengeTitle={challenge.title}
+            reviewTime={siteContent.lab.reviewTime}
           />
         </div>
       </div>
-    </div>
+    </>
   );
 }

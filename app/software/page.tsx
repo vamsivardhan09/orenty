@@ -1,4 +1,6 @@
-import ServicesPage, { metadata } from '../services/page';
+import { permanentRedirect } from 'next/navigation';
 
-export { metadata };
-export default ServicesPage;
+// The services page used to live here. Old links keep working.
+export default function SoftwarePage() {
+  permanentRedirect('/services');
+}

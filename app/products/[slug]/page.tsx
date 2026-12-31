@@ -3,288 +3,162 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { siteContent, Product } from '@/content/site';
+import { siteContent, liveUrl } from '@/content/site';
 import GlassCard from '@/components/GlassCard';
 import Badge from '@/components/Badge';
 import Button from '@/components/Button';
 import ProductLogo from '@/components/ProductLogo';
 import ProductWaitlistForm from '@/components/ProductWaitlistForm';
-import { Check, ArrowLeft, ArrowRight, Users, Sparkles, Layers, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return siteContent.products.map((prod) => ({
-    slug: prod.slug,
-  }));
+export function generateStaticParams() {
+  return siteContent.products.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = siteContent.products.find((p) => p.slug === slug);
-
-  if (!product) {
-    return { title: 'Product Not Found' };
-  }
+  if (!product) return { title: 'Product not found' };
 
   return {
-    title: `${product.name} | ${product.outcome}`,
+    title: `${product.name}: ${product.category}`,
     description: product.description,
-    openGraph: {
-      title: `${product.name} - Orenty Products`,
-      description: product.description,
-    },
   };
 }
-
-// "Who it's for" content definitions for each product
-const audienceMap: Record<string, { forWho: string; problemSolved: string; keyBenefit: string }> = {
-  syncedin: {
-    forWho: 'Founders, senior engineers, and startup operators looking for high-signal collaborators.',
-    problemSolved: 'Replaces noisy LinkedIn cold pitches and spam with goal-aligned matching.',
-    keyBenefit: 'Find founders and co-builders with complementary technical skills and real working velocity.',
-  },
-  fanbase: {
-    forWho: 'Independent digital creators, writers, educators, and community builders.',
-    problemSolved: 'Eliminates algorithmic suppression and exorbitant platform take-rates.',
-    keyBenefit: 'Direct communication channels, owned email lists, and frictionless digital membership tiers.',
-  },
-  'job-pilot': {
-    forWho: 'Active job seekers, career transitioners, and engineering candidates.',
-    problemSolved: 'Removes the guesswork of applicant tracking systems and generic interview prep.',
-    keyBenefit: 'Role-specific resume alignment and realistic AI-powered practice interview simulators.',
-  },
-    'g1-mart': {
-    forWho: 'Households, families, and everyday shoppers looking for swift, dependable grocery and essentials delivery.',
-    problemSolved: 'Replaces frustrating stock cancellations and sluggish commerce apps with instant inventory sync and rapid checkout.',
-    keyBenefit: 'Sub-second mobile ordering, fresh quality guarantee, and real-time hyperlocal inventory updates.',
-  },
-  'pujari-ai': {
-    forWho: 'Individuals, families, and devotees seeking accurate Vedic ritual guidance and daily panchangam.',
-    problemSolved: 'Replaces scattered, contradictory online schedules with verified astronomical calculations.',
-    keyBenefit: 'Location-precise panchangam, clear itemized ritual checklists, and authentic phonetic mantra audio.',
-  },
-};
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
   const product = siteContent.products.find((p) => p.slug === slug);
+  if (!product) notFound();
 
-  if (!product) {
-    notFound();
-  }
-
-  const audience = audienceMap[product.slug] || {
-    forWho: 'Businesses and forward-thinking individuals.',
-    problemSolved: 'Streamlines complex workflows into intuitive software.',
-    keyBenefit: 'Purpose-built software that compounds productivity.',
-  };
-
-  const otherProducts = siteContent.products.filter((p) => p.slug !== product.slug);
+  const isClient = product.kind === 'client';
+  const visitUrl = liveUrl(product);
+  const others = siteContent.products.filter((p) => p.slug !== product.slug);
+  const audience = [
+    { title: 'Who it is for', text: product.audience.forWho },
+    { title: 'What it solves', text: product.audience.problemSolved },
+    { title: 'Why it helps', text: product.audience.keyBenefit },
+  ];
 
   return (
-    <div className="relative flex flex-col bg-bg min-h-screen text-text">
-      {/* Product-specific subtle ambient glow */}
-      <div
-        className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 h-[550px] w-[850px] rounded-full blur-[170px] opacity-15"
-        style={{ backgroundColor: product.accentColor }}
-      />
+    <>
+      <header className="relative">
+        <div className="page-light" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-7xl px-6 pt-12 lg:px-12 lg:pt-16">
+          <Link
+            href="/products"
+            className="mb-8 inline-flex min-h-[44px] items-center gap-2 text-[15px] text-text-2 transition-colors hover:text-white"
+          >
+            <ArrowLeft size={16} />
+            All products
+          </Link>
 
-      <div className="relative z-10 mx-auto max-w-5xl px-6 lg:px-12 pt-16 pb-28 w-full">
-        {/* Back Link */}
-        <Link
-          href="/products"
-          className="inline-flex items-center gap-2 text-sm text-text-3 hover:text-text transition-colors mb-10"
-        >
-          <ArrowLeft size={16} />
-          <span>Back to products</span>
-        </Link>
-
-        {/* 1. Hero: Name, one-line outcome, status badge, CTA by status */}
-        <div className="mb-14">
-          <div className="flex items-center gap-4 mb-4">
-            <div
-              className="relative flex items-center justify-center p-2.5 rounded-xl bg-white/[0.04] border border-white/10"
-              style={{
-                boxShadow: `0 0 20px ${product.accentColor}35`,
-              }}
-            >
-              <ProductLogo slug={product.slug} size={32} />
-            </div>
-            <div>
-              <span className="text-xs text-text-3 font-mono uppercase tracking-wider block">
-                {product.category}
-              </span>
-              <h1 className="h1-hero text-text">
-                {product.name}
-              </h1>
-            </div>
-            <div className="ml-auto">
-              <Badge variant={product.status === 'live' ? 'live' : 'building'} className="text-xs">
-                {product.status === 'live' ? 'Live · Client Platform' : product.status}
-              </Badge>
-            </div>
+          <div className="mb-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <ProductLogo slug={product.slug} size={52} />
+            <p className="text-base text-text-2">{product.category}</p>
+            <Badge status={product.status} className="!text-sm" />
           </div>
 
-          <p className="text-xl sm:text-2xl text-text-2 font-medium mb-6 max-w-2xl">
+          <h1 className="h1-hero">{product.name}</h1>
+          <p className="mt-5 max-w-3xl font-display text-xl font-medium leading-snug tracking-tight text-white sm:text-[26px]">
             {product.outcome}
           </p>
+          <p className="sub-paragraph mt-5 max-w-2xl">{product.description}</p>
 
-          <p className="sub-paragraph text-text-3 mb-8 max-w-2xl">
-            {product.description}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            {product.status === 'live' && product.websiteUrl ? (
-              <a
-                href={product.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                <span>{product.ctaLabel}</span>
-                <ArrowRight size={14} className="btn-arrow" />
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            {visitUrl && (
+              <a href={visitUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                {isClient ? 'Visit live store' : 'Open the app'}
+                <ArrowUpRight size={16} />
               </a>
-            ) : (
-              <Button href="#waitlist" variant="primary">
-                <span>{product.ctaLabel}</span>
-                <ArrowRight size={14} className="btn-arrow" />
+            )}
+            {!visitUrl && !isClient && (
+              <Button href="#waitlist">
+                <span>Join the waitlist</span>
+                <ArrowRight size={16} className="btn-arrow" />
               </Button>
             )}
-            <Button href="/contact" variant="secondary">
-              <span>Discuss similar project</span>
-              <ArrowRight size={14} className="btn-arrow" />
+            <Button href="/contact" variant={visitUrl || !isClient ? 'secondary' : 'primary'}>
+              <span>Start a similar project</span>
             </Button>
           </div>
-        </div>
 
-        {/* 2. Device Mockup Preview Screenshot */}
-        {product.previewImage && (
-          <div className="mb-16 overflow-hidden rounded-card border border-white/[0.08] bg-black/40 shadow-2xl">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/40">
+          {product.previewImage && (
+            <div className="relative mt-14 aspect-[16/10] w-full overflow-hidden rounded-card border border-white/15 bg-surface-3 lg:mt-20">
               <Image
                 src={product.previewImage}
-                alt={`${product.name} Preview`}
+                alt={`${product.name} home page`}
                 fill
                 priority
+                sizes="(max-width: 1280px) 100vw, 1184px"
                 className="object-cover object-top"
-                sizes="(max-width: 1024px) 100vw, 1000px"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             </div>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-12">
+        <section className="py-20 lg:py-28">
+          <h2 className="h2-section mb-10 lg:mb-14">What it does.</h2>
+          <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+            {product.features.map((feature) => (
+              <div key={feature.title} className="border-t border-white/20 pt-6">
+                <h3 className="h3-card mb-3">{feature.title}</h3>
+                <p className="text-base leading-relaxed text-text-2">{feature.detail}</p>
+              </div>
+            ))}
           </div>
+        </section>
+
+        <section className="border-t border-border py-16 lg:py-24">
+          <dl className="grid gap-x-10 gap-y-9 md:grid-cols-3">
+            {audience.map((item) => (
+              <div key={item.title}>
+                <dt className="mb-2 text-[15px] font-medium text-text-3">{item.title}</dt>
+                <dd className="text-[17px] leading-relaxed text-[#d4d4da]">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {!isClient && (
+          <GlassCard id="waitlist" className="mb-20 px-6 py-12 text-center sm:px-12 lg:mb-28 lg:py-20">
+            <div className="relative mx-auto flex max-w-xl flex-col items-center">
+              <h2 className="mb-4 font-display text-3xl font-semibold tracking-tight text-white lg:text-[40px]">
+                Be first to try {product.name}.
+              </h2>
+              <p className="sub-paragraph mb-8">
+                {product.name} is in active development. Leave your email and we write to you once, when early access opens.
+              </p>
+              <ProductWaitlistForm productName={product.name} slug={product.slug} />
+            </div>
+          </GlassCard>
         )}
 
-        {/* 3. Key Features */}
-        <div className="mb-16">
-          <div className="mb-8">
-            <span className="eyebrow-label block mb-2 font-mono">CORE CAPABILITIES</span>
-            <h2 className="h2-section text-text">
-              What it does.
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {product.features.map((feat, idx) => (
-              <GlassCard
-                key={idx}
-                className="p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="h-7 w-7 rounded-md bg-white/[0.04] border border-white/10 flex items-center justify-center text-secondary mb-4 text-xs font-mono font-semibold">
-                    0{idx + 1}
-                  </div>
-                  <h3 className="text-base font-semibold text-text mb-2">
-                    Key Feature 0{idx + 1}
-                  </h3>
-                  <p className="text-xs text-text-2 leading-relaxed">
-                    {feat}
-                  </p>
-                </div>
-              </GlassCard>
-            ))}
-          </div>
-        </div>
-
-        {/* 4. "Who it's for" Section */}
-        <GlassCard className="mb-16 p-8 md:p-10">
-          <span className="eyebrow-label block mb-2 font-mono">AUDIENCE & PURPOSE</span>
-          <h2 className="h2-section text-text mb-6">
-            Who it's for.
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <h3 className="text-sm font-semibold text-text mb-2">Target Users</h3>
-              <p className="text-sm text-text-2 leading-relaxed">{audience.forWho}</p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-text mb-2">Problem Solved</h3>
-              <p className="text-sm text-text-2 leading-relaxed">{audience.problemSolved}</p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-text mb-2">Core Advantage</h3>
-              <p className="text-sm text-text-2 leading-relaxed">{audience.keyBenefit}</p>
-            </div>
-          </div>
-        </GlassCard>
-
-        {/* 5. Honest Status & What's Next */}
-        <GlassCard className="mb-16 p-8 md:p-10">
-          <span className="eyebrow-label block mb-2 font-mono">CURRENT STATUS</span>
-          <h2 className="h3-card text-text mb-3">
-            What's next for {product.name}
-          </h2>
-          <p className="text-[15px] text-text-2 leading-relaxed max-w-2xl mb-6">
-            {product.name} is actively being engineered in-house. We are finalizing core architecture milestones and preparing private beta access.
-          </p>
-          <div className="inline-flex items-center gap-2 text-xs text-text-3 font-medium">
-            <span className="h-2 w-2 rounded-full bg-secondary" />
-            <span>Active development sprint</span>
-          </div>
-        </GlassCard>
-
-        {/* 6. Waitlist Email Capture */}
-        <GlassCard id="waitlist" className="mb-20 p-8 md:p-12 text-center flex flex-col items-center">
-          <span className="eyebrow-label block mb-2 font-mono">EARLY ACCESS</span>
-          <h2 className="h2-section text-text mb-3">
-            Join the waitlist for {product.name}
-          </h2>
-          <p className="sub-paragraph text-text-2 max-w-lg mb-8">
-            Be the first to test when private beta slots open. Zero spam, honest updates only.
-          </p>
-
-          <ProductWaitlistForm productName={product.name} slug={product.slug} />
-        </GlassCard>
-
-        {/* 7. Other Products */}
-        <div className="pt-12 border-t border-border">
-          <h3 className="text-lg font-semibold text-text mb-6">
-            Explore other Orenty products
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {otherProducts.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/products/${p.slug}`}
-                className="rounded-card border border-border bg-surface-2 p-5 hover:border-border-top transition-colors group block"
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <ProductLogo slug={p.slug} size={20} />
-                  <span className="text-sm font-semibold text-text group-hover:text-primary-glow transition-colors">
-                    {p.name}
+        <section className="border-t border-border py-16 lg:py-20">
+          <h2 className="mb-6 font-display text-xl font-semibold tracking-tight text-white">More from Orenty</h2>
+          <ul className="grid divide-y divide-border sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0 lg:grid-cols-4">
+            {others.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/products/${p.slug}`} className="group flex gap-4 py-5">
+                  <ProductLogo slug={p.slug} size={36} />
+                  <span>
+                    <span className="block text-base font-semibold text-white">{p.name}</span>
+                    <span className="mt-0.5 block text-[15px] text-text-3 transition-colors group-hover:text-text-2">
+                      {p.category}
+                    </span>
                   </span>
-                </div>
-                <p className="text-xs text-text-3 line-clamp-2">
-                  {p.outcome}
-                </p>
-              </Link>
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

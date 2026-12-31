@@ -1,135 +1,84 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { siteContent } from '@/content/site';
-import GlassCard from '@/components/GlassCard';
+import PageHeader from '@/components/PageHeader';
+import ProcessLine from '@/components/ProcessLine';
 import ContactForm from '@/components/ContactForm';
-import { Globe, Smartphone, Cpu, TrendingUp, Check, ArrowRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Services | Software, Web & AI Solutions',
+  title: 'Services: websites, apps and AI automation',
   description:
     'Custom websites, web apps, mobile apps, and AI automation built for growing businesses.',
-};
-
-const iconMap = {
-  Globe,
-  Smartphone,
-  Cpu,
-  TrendingUp,
 };
 
 export default function ServicesPage() {
   const { services } = siteContent;
 
   return (
-    <div className="relative flex flex-col bg-bg min-h-screen text-text">
-      {/* Background ambient glow */}
-      <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-primary/10 blur-[150px]" />
+    <>
+      <PageHeader
+        title="Software development, apps, and AI automation."
+        intro="We build websites, mobile apps and AI systems around real business outcomes. Clean code, no recycled templates."
+      />
 
-      {/* Header Section */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 pt-16 pb-12 w-full">
-        <div className="max-w-3xl">
-          <span className="eyebrow-label block mb-3">SERVICES</span>
-          <h1 className="h1-hero text-text mb-6">
-            Software development, apps, and AI automation.
-          </h1>
-          <p className="sub-paragraph text-text-2">
-            We engineer websites, mobile apps, and autonomous AI systems built for real business outcomes. No template bloat, no fragile code.
-          </p>
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-12">
+        {services.items.map((service, index) => (
+          <section
+            key={service.id}
+            id={service.id}
+            className="group grid gap-8 border-t border-border py-12 lg:grid-cols-12 lg:gap-12 lg:py-16"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden rounded-card border border-border bg-surface-2 lg:col-span-4 lg:aspect-[4/3]">
+              <Image
+                src={service.image}
+                alt=""
+                fill
+                sizes="(max-width: 1023px) 100vw, 380px"
+                priority={index === 0}
+                className="object-cover opacity-85 grayscale transition duration-700 group-hover:opacity-100 group-hover:grayscale-0"
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <h2 className="mb-4 font-display text-[28px] font-semibold leading-tight tracking-tight text-white lg:text-[32px]">
+                {service.title}
+              </h2>
+              <p className="mb-6 text-[17px] leading-relaxed text-text-2">{service.outcome}</p>
+              <a href="#contact" className="btn-tertiary !text-white">
+                Start this project
+                <ArrowDown size={15} />
+              </a>
+            </div>
+
+            <ul className="divide-y divide-border lg:col-span-4">
+              {service.bullets.map((bullet) => (
+                <li key={bullet} className="py-4 text-base leading-relaxed text-text-2 first:pt-0 last:pb-0">
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-7xl px-6 py-20 lg:px-12 lg:py-28">
+          <h2 className="h2-section mb-12 lg:mb-16">{services.processHeadline}</h2>
+          <ProcessLine steps={services.process} />
         </div>
       </section>
 
-      {/* 4 Core Services Detailed Grid */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-12 w-full">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {services.items.map((svc) => {
-            const Icon = iconMap[svc.iconName] || Globe;
-
-            return (
-              <GlassCard key={svc.id} id={svc.id} className="p-8 flex flex-col justify-between h-full">
-                <div>
-                  <div className="h-10 w-10 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center text-secondary mb-5">
-                    <Icon size={20} />
-                  </div>
-
-                  <h2 className="h3-card text-text mb-3">
-                    {svc.title}
-                  </h2>
-                  <p className="text-[15px] text-text-2 mb-6 font-normal leading-relaxed">
-                    {svc.outcome}
-                  </p>
-
-                  <ul className="space-y-3 pt-4 border-t border-border mb-6">
-                    {svc.bullets.map((b, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm text-text-3 leading-relaxed">
-                        <Check size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <a
-                  href="#contact"
-                  className="btn-tertiary text-sm mt-4"
-                >
-                  <span>Start this project</span>
-                  <ArrowRight size={14} className="btn-arrow" />
-                </a>
-              </GlassCard>
-            );
-          })}
+      <section id="contact" className="border-t border-border">
+        <div className="mx-auto w-full max-w-7xl px-6 py-20 lg:px-12 lg:py-28">
+          <div className="mb-12 max-w-2xl">
+            <h2 className="h2-section mb-4">Tell us about your project.</h2>
+            <p className="sub-paragraph">Share your goals and we reply within 24 hours.</p>
+          </div>
+          <ContactForm />
         </div>
       </section>
-
-      {/* Process: Discover > Design > Build > Launch & grow */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-20 w-full border-t border-border">
-        <div className="max-w-2xl mb-12">
-          <span className="eyebrow-label block mb-2">OUR PROCESS</span>
-          <h2 className="h2-section text-text">
-            How we build together.
-          </h2>
-          <p className="sub-paragraph text-text-2 mt-2">
-            A disciplined, four-phase delivery cycle that keeps projects on schedule and within budget.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.process.map((step) => (
-            <GlassCard
-              key={step.step}
-              className="p-6 flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-xs font-mono font-semibold text-secondary tracking-wider block mb-3">
-                  {step.step}
-                </span>
-                <h3 className="text-base font-semibold text-text mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-xs text-text-2 leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            </GlassCard>
-          ))}
-        </div>
-      </section>
-
-      {/* Contact Form Section */}
-      <section id="contact" className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-20 w-full border-t border-border">
-        <div className="max-w-2xl mb-12">
-          <span className="eyebrow-label block mb-2">PROJECT ENQUIRY</span>
-          <h2 className="h2-section text-text">
-            Tell us about your project.
-          </h2>
-          <p className="sub-paragraph text-text-2 mt-2">
-            Share your goals and requirements. We review every scope and respond within 24 hours.
-          </p>
-        </div>
-
-        <ContactForm />
-      </section>
-    </div>
+    </>
   );
 }

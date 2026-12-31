@@ -19,7 +19,8 @@ export async function insertToSupabase(table: string, payload: Record<string, un
         'Content-Type': 'application/json',
         apikey: supabaseKey,
         Authorization: `Bearer ${supabaseKey}`,
-        Prefer: 'return=representation',
+        // The public key may insert but not read, so do not ask for the saved row back.
+        Prefer: 'return=minimal',
       },
       body: JSON.stringify(payload),
     });
@@ -30,8 +31,7 @@ export async function insertToSupabase(table: string, payload: Record<string, un
       return { success: false, error: errorText };
     }
 
-    const data = await res.json();
-    return { success: true, data };
+    return { success: true };
   } catch (err: unknown) {
     console.error(`[Supabase Network Error] Failed to insert to ${table}:`, err);
     return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };

@@ -1,61 +1,54 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { siteContent } from '@/content/site';
 import Button from './Button';
+import HeroMark from './HeroMark';
 import { ArrowRight } from 'lucide-react';
-import dynamic from 'next/dynamic';
-
-const HeroCanvas = dynamic(() => import('./HeroCanvas'), {
-  ssr: false,
-  loading: () => null,
-});
 
 export default function Hero() {
   const { hero } = siteContent;
 
   return (
-    <section className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-between items-center px-6 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 w-full overflow-hidden bg-[#030305]">
-      
-      {/* 1. Sculptural 3D Parametric Ribbon Canyon Backdrop */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0">
+    <section className="relative flex min-h-[calc(100svh-5rem)] w-full flex-col items-center justify-between overflow-hidden px-6 pt-8 sm:pt-12 lg:px-12">
+      {/* Ribbon canyon with the light beam */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <Image
           src="/images/hero-parametric-canyon.jpg"
-          alt="Architectural Parametric 3D Canyon"
+          alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-bottom opacity-85"
+          className="object-cover object-bottom opacity-90"
         />
-        {/* Top Vignette Gradient to blend seamlessly with dark header */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#030305] via-[#030305]/60 to-transparent h-[45%]" />
-        {/* Bottom Horizon Gradient to blend seamlessly with section below */}
-        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#030305] via-[#030305]/50 to-transparent h-40" />
+        {/* Keeps the beam behind the text so every word stays readable */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 58% 50% at 50% 30%, #030305 0%, rgba(3,3,5,0.94) 48%, rgba(3,3,5,0) 100%)',
+          }}
+        />
+        <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-bg to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
-      {/* 2. Centered Hero Content Container */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center text-center pt-4 sm:pt-8">
-        
-        {/* Centered Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono tracking-wider bg-white/[0.04] border border-white/[0.12] text-neutral-300 mb-5 sm:mb-6 shadow-[0_4px_20px_rgba(0,0,0,0.5)] backdrop-blur-md">
-          <span>{hero.eyebrow}</span>
-        </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+        <Link
+          href={hero.labLink.href}
+          className="group mb-7 inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 text-sm font-medium text-text-2 transition-colors hover:border-white/30 hover:text-white"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-live" />
+          <span>{hero.labLink.label}</span>
+          <ArrowRight size={14} className="btn-arrow" />
+        </Link>
 
-        {/* High-Impact Centered Headline */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-5 sm:mb-6 leading-[1.06] drop-shadow-sm">
-          {hero.headline}
-        </h1>
+        <h1 className="h1-hero mb-6 !text-[clamp(44px,7.2vw,92px)]">{hero.headline}</h1>
 
-        {/* Centered Subheadline */}
-        <p className="max-w-2xl text-slate-300 text-base sm:text-lg lg:text-[19px] mb-8 font-normal leading-relaxed drop-shadow">
-          {hero.subheadline}
-        </p>
+        <p className="sub-paragraph mb-9 max-w-2xl !text-[#c9c9d0]">{hero.subheadline}</p>
 
-        {/* Centered Action Buttons (White primary pill matching reference + frosted secondary) */}
-        <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto mb-5">
-          <Button href={hero.ctaPrimary.href} variant="primary">
+        <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row">
+          <Button href={hero.ctaPrimary.href}>
             <span>{hero.ctaPrimary.label}</span>
             <ArrowRight size={16} className="btn-arrow" />
           </Button>
@@ -63,23 +56,12 @@ export default function Hero() {
             <span>{hero.ctaSecondary.label}</span>
           </Button>
         </div>
-
-        {/* Tertiary Startup Lab Link */}
-        <div className="mb-2">
-          <Link
-            href={hero.labLink.href}
-            className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-white font-medium transition group py-1"
-          >
-            <span>{hero.labLink.label}</span>
-          </Link>
-        </div>
       </div>
 
-      {/* 3. Center Focal Stage: Floating 3D Orenty Token nestled inside the spotlight */}
-      <div className="relative z-10 w-full max-w-lg h-[260px] sm:h-[300px] flex items-center justify-center pointer-events-none mt-auto">
-        <HeroCanvas isFixed={false} />
+      {/* The mark, standing where the beam lands */}
+      <div className="pointer-events-none relative z-10 mt-auto h-[240px] w-full max-w-lg sm:h-[300px]">
+        <HeroMark />
       </div>
-
     </section>
   );
 }

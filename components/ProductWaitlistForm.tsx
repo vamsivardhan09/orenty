@@ -1,29 +1,23 @@
 'use client';
 
 import React, { useState } from 'react';
+import { siteContent } from '@/content/site';
 import Button from './Button';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface ProductWaitlistFormProps {
   productName: string;
   slug: string;
 }
 
-export default function ProductWaitlistForm({
-  productName,
-  slug,
-}: ProductWaitlistFormProps) {
+export default function ProductWaitlistForm({ productName, slug }: ProductWaitlistFormProps) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
     setStatus('submitting');
-
     try {
-      // Post to contact API with waitlist intent
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -33,40 +27,45 @@ export default function ProductWaitlistForm({
           message: `User joined the waitlist for ${productName} (${slug}).`,
         }),
       });
+      setStatus(res.ok ? 'success' : 'error');
     } catch {
-      // Continue to show friendly success
+      setStatus('error');
     }
-
-    setStatus('success');
   };
 
   if (status === 'success') {
     return (
-      <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-5 text-center flex items-center justify-center gap-3 text-emerald-400 text-sm">
-        <CheckCircle2 size={18} />
-        <span>You're on the list! We will notify you when early access opens for {productName}.</span>
-      </div>
+      <p role="status" className="rounded-md border border-white/20 bg-white/[0.05] px-6 py-4 text-base text-white">
+        You are on the list. We will email you when {productName} opens.
+      </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
-      <input
-        type="email"
-        required
-        placeholder="Enter your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="flex-1 rounded-pill border border-white/[0.12] bg-white/[0.03] px-5 py-2.5 text-sm text-white placeholder:text-neutral-500 transition-all focus:border-white/30 focus:bg-white/[0.05] focus:outline-none"
-      />
-      <Button
-        type="submit"
-        variant="primary"
-        loading={status === 'submitting'}
-      >
-        <span>Join waitlist</span>
-        <ArrowRight size={14} className="btn-arrow" />
-      </Button>
+    <form onSubmit={handleSubmit} className="w-full max-w-md">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <label htmlFor="waitlist-email" className="sr-only">
+          Email address
+        </label>
+        <input
+          id="waitlist-email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="field flex-1 !rounded-full !px-5"
+        />
+        <Button type="submit" loading={status === 'submitting'} className="!min-h-[50px]">
+          Join waitlist
+        </Button>
+      </div>
+      {status === 'error' && (
+        <p role="alert" className="mt-4 text-[15px] text-rose-200">
+          That did not go through. Please try again or email {siteContent.contact.email}.
+        </p>
+      )}
     </form>
   );
 }

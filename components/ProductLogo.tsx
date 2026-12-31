@@ -11,7 +11,7 @@ interface ProductLogoProps {
  * ProductLogo renders the authentic original app emblem for each Orenty product,
  * sourced directly from each product's active repository.
  *
- * Sizing is calibrated to seamlessly align with heading typography (default 22px).
+ * Decorative: the product name always sits next to it, so it is hidden from screen readers.
  */
 export default function ProductLogo({ slug, size = 22, className = '' }: ProductLogoProps) {
   const borderRadius = Math.max(4, Math.round(size * 0.27));
@@ -27,8 +27,7 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             borderRadius,
           }}
           className={`shrink-0 flex items-center justify-center bg-surface-3 border border-border select-none ${className}`}
-          title="SyncedIn Logo"
-          aria-label="SyncedIn Logo"
+          aria-hidden="true"
         >
           <svg
             viewBox="0 0 64 36"
@@ -37,17 +36,10 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             style={{ width: Math.round(size * 0.7), height: Math.round(size * 0.7) }}
             className="shrink-0"
           >
-            <defs>
-              <linearGradient id="syn-nexus-grad" x1="4" y1="8" x2="60" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#818CF8" />
-                <stop offset="50%" stopColor="#A78BFA" />
-                <stop offset="100%" stopColor="#C084FC" />
-              </linearGradient>
-            </defs>
             {/* Outer harmonic infinity track */}
             <path
               d="M 32 18 C 39 30, 54 30, 58 18 C 62 6, 47 6, 32 18 C 17 30, 2 30, 6 18 C 10 6, 25 6, 32 18 Z"
-              stroke="url(#syn-nexus-grad)"
+              stroke="#A78BFA"
               strokeWidth="5.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -55,7 +47,7 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             {/* Inner concentric loop */}
             <path
               d="M 32 18 C 37 26, 48 26, 51 18 C 54 10, 43 10, 32 18 C 21 26, 10 26, 13 18 C 16 10, 27 10, 32 18 Z"
-              stroke="url(#syn-nexus-grad)"
+              stroke="#A78BFA"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -74,9 +66,8 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             height: size,
             borderRadius,
           }}
-          className={`shrink-0 flex items-center justify-center bg-gradient-to-br from-[#0064E0] to-[#0047A5] text-white shadow-xs shadow-[#0064E0]/25 select-none ${className}`}
-          title="Fanbase Logo"
-          aria-label="Fanbase Logo"
+          className={`shrink-0 flex items-center justify-center bg-gradient-to-br from-[#0064E0] to-[#0047A5] text-white select-none ${className}`}
+          aria-hidden="true"
         >
           <svg
             viewBox="0 0 32 32"
@@ -113,13 +104,12 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             height: size,
             borderRadius,
           }}
-          className={`shrink-0 flex items-center justify-center bg-gradient-to-br from-[#0284c7] to-[#0369a1] shadow-xs shadow-[#0284c7]/25 select-none overflow-hidden ${className}`}
-          title="Job Pilot Logo"
-          aria-label="Job Pilot Logo"
+          className={`shrink-0 flex items-center justify-center bg-gradient-to-br from-[#0284c7] to-[#0369a1] select-none overflow-hidden ${className}`}
+          aria-hidden="true"
         >
           <Image
             src="/products/logos/job-pilot.png"
-            alt="Job Pilot Mark"
+            alt=""
             width={Math.round(size * 0.7)}
             height={Math.round(size * 0.7)}
             className="object-contain"
@@ -138,9 +128,8 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             height: size,
             borderRadius,
           }}
-          className={`shrink-0 flex items-center justify-center bg-gradient-to-tr from-orange-600 to-amber-500 text-white shadow-xs shadow-orange-500/25 select-none ${className}`}
-          title="Pujari.ai Logo"
-          aria-label="Pujari.ai Logo"
+          className={`shrink-0 flex items-center justify-center bg-gradient-to-tr from-orange-600 to-amber-500 text-white select-none ${className}`}
+          aria-hidden="true"
         >
           <span
             style={{ fontSize: `${Math.round(size * 0.62)}px` }}
@@ -161,13 +150,12 @@ export default function ProductLogo({ slug, size = 22, className = '' }: Product
             height: size,
             borderRadius,
           }}
-          className={`shrink-0 flex items-center justify-center bg-gradient-to-tr from-emerald-600 to-teal-500 shadow-xs shadow-emerald-500/25 select-none overflow-hidden p-0.5 ${className}`}
-          title="G1 Mart Logo"
-          aria-label="G1 Mart Logo"
+          className={`shrink-0 flex items-center justify-center bg-gradient-to-tr from-emerald-600 to-teal-500 select-none overflow-hidden p-0.5 ${className}`}
+          aria-hidden="true"
         >
           <Image
             src="/products/logos/g1-mart-icon.png"
-            alt="G1 Mart Mark"
+            alt=""
             width={Math.round(size * 0.85)}
             height={Math.round(size * 0.85)}
             className="object-contain"

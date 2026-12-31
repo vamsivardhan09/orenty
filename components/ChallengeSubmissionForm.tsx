@@ -1,239 +1,181 @@
 'use client';
 
 import React, { useState } from 'react';
+import { siteContent } from '@/content/site';
+import { sendForm } from '@/lib/sendForm';
 import GlassCard from './GlassCard';
 import Button from './Button';
-import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import FormNotice from './FormNotice';
+import { ArrowRight } from 'lucide-react';
 
 interface Props {
   challengeCode: string;
   challengeTitle: string;
+  reviewTime: string;
 }
 
-export default function ChallengeSubmissionForm({ challengeCode, challengeTitle }: Props) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    portfolioUrl: '',
-    solutionUrl: '',
-    shortNote: '',
-    agreeToRules: false,
-    honeypot: '',
-  });
+const emptyForm = {
+  name: '',
+  email: '',
+  portfolioUrl: '',
+  solutionUrl: '',
+  shortNote: '',
+  agreeToRules: false,
+  honeypot: '',
+};
 
+export default function ChallengeSubmissionForm({ challengeCode, challengeTitle, reviewTime }: Props) {
+  const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
+  const set =
+    (field: Exclude<keyof typeof emptyForm, 'agreeToRules'>) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.agreeToRules) {
-      setErrorMessage('You must agree to the Startup Lab Rules & Fairness terms.');
-      setStatus('error');
-      return;
-    }
-
     setStatus('submitting');
     setErrorMessage('');
 
-    try {
-      const res = await fetch('/api/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          portfolioUrl: formData.portfolioUrl,
-          challengeOrIdea: `${challengeCode} - ${challengeTitle}`,
-          solutionDetails: `Solution: ${formData.solutionUrl}\n\nNote:\n${formData.shortNote}`,
-          whyYou: 'Challenge solution submission',
-          website: formData.honeypot,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit application.');
-      }
-
-      setStatus('success');
-      setFormData({
-        name: '',
-        email: '',
-        portfolioUrl: '',
-        solutionUrl: '',
-        shortNote: '',
-        agreeToRules: false,
-        honeypot: '',
-      });
-    } catch (err: unknown) {
+    const error = await sendForm(
+      '/api/apply',
+      {
+        name: form.name,
+        email: form.email,
+        portfolioUrl: form.portfolioUrl,
+        challengeOrIdea: `${challengeCode} - ${challengeTitle}`,
+        solutionDetails: `Solution: ${form.solutionUrl}\n\nNote:\n${form.shortNote}`,
+        whyYou: 'Challenge solution submission',
+        website: form.honeypot,
+      },
+      `Your solution was not sent. Please try again or email ${siteContent.contact.email}.`
+    );
+    if (error) {
+      setErrorMessage(error);
       setStatus('error');
-      setErrorMessage(
-        err instanceof Error ? err.message : 'An error occurred while submitting your application.'
-      );
+      return;
     }
+    setStatus('success');
+    setForm(emptyForm);
   };
 
-  if (status === 'success') {
-    return (
-      <GlassCard className="p-8 md:p-12 text-center flex flex-col items-center">
-        <div className="h-16 w-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-6">
-          <CheckCircle2 size={32} />
-        </div>
-        <h3 className="h3-card text-text mb-2">
-          Solution submitted successfully
-        </h3>
-        <p className="text-sm text-text-2 max-w-md font-body leading-relaxed mb-6">
-          Thank you for your submission to {challengeCode} ({challengeTitle}). Our technical review team evaluates all incoming code within 7 to 10 business days. We will reach out via email.
-        </p>
-        <Button onClick={() => setStatus('idle')} variant="secondary">
-          <span>Submit another solution</span>
-        </Button>
-      </GlassCard>
-    );
-  }
-
   return (
-    <GlassCard className="p-8 md:p-10">
-      <div className="mb-6">
-        <span className="text-xs uppercase tracking-wider text-warm font-semibold block mb-1">
-          SUBMISSION FORM
-        </span>
-        <h3 className="h3-card text-text">
-          Submit your solution for {challengeCode}
-        </h3>
-      </div>
+    <GlassCard className="max-w-4xl p-6 sm:p-9 lg:p-12">
+      {status === 'success' ? (
+        <FormNotice
+          title="Solution received."
+          text={`Thank you for working on ${challengeTitle}. We review it within ${reviewTime} and reply by email.`}
+          actionLabel="Send another solution"
+          onAction={() => setStatus('idle')}
+        />
+      ) : (
+        <form onSubmit={handleSubmit} className="relative space-y-7">
+          <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-white lg:text-[34px]">
+            Submit your solution
+          </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Honeypot field */}
-        <div className="hidden" aria-hidden="true">
-          <label htmlFor="website">Website</label>
-          <input
-            id="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={formData.honeypot}
-            onChange={(e) => setFormData({ ...formData, honeypot: e.target.value })}
-          />
-        </div>
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="solution-website">Website</label>
+            <input id="solution-website" type="text" tabIndex={-1} autoComplete="off" value={form.honeypot} onChange={set('honeypot')} />
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Name */}
+          <div className="grid gap-7 md:grid-cols-2">
+            <div>
+              <label htmlFor="applicant-name" className="field-label">
+                Full name
+              </label>
+              <input id="applicant-name" type="text" required autoComplete="name" value={form.name} onChange={set('name')} className="field" />
+            </div>
+            <div>
+              <label htmlFor="applicant-email" className="field-label">
+                Email
+              </label>
+              <input
+                id="applicant-email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="you@email.com"
+                value={form.email}
+                onChange={set('email')}
+                className="field"
+              />
+            </div>
+            <div>
+              <label htmlFor="applicant-portfolio" className="field-label">
+                GitHub or portfolio
+              </label>
+              <input
+                id="applicant-portfolio"
+                type="url"
+                required
+                placeholder="https://github.com/username"
+                value={form.portfolioUrl}
+                onChange={set('portfolioUrl')}
+                className="field"
+              />
+            </div>
+            <div>
+              <label htmlFor="applicant-solution" className="field-label">
+                Link to your solution
+              </label>
+              <input
+                id="applicant-solution"
+                type="url"
+                required
+                placeholder="https://"
+                value={form.solutionUrl}
+                onChange={set('solutionUrl')}
+                className="field"
+              />
+            </div>
+          </div>
+
           <div>
-            <label htmlFor="applicant-name" className="block text-xs font-semibold uppercase tracking-wider text-text-2 mb-2">
-              Full Name <span className="text-primary">*</span>
+            <label htmlFor="applicant-note" className="field-label">
+              Notes <span className="font-normal text-text-3">(optional)</span>
             </label>
-            <input
-              id="applicant-name"
-              type="text"
-              required
-              placeholder="Your name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-md border border-border bg-surface-3 px-4 py-3 text-sm text-text placeholder-text-3 transition-colors focus:border-secondary focus:outline-none"
+            <textarea
+              id="applicant-note"
+              rows={4}
+              placeholder="Your approach, the main trade-offs, and how to run it."
+              value={form.shortNote}
+              onChange={set('shortNote')}
+              className="field"
             />
           </div>
 
-          {/* Email */}
-          <div>
-            <label htmlFor="applicant-email" className="block text-xs font-semibold uppercase tracking-wider text-text-2 mb-2">
-              Email Address <span className="text-primary">*</span>
-            </label>
+          <label className="flex cursor-pointer items-start gap-3.5 text-[15px] leading-relaxed text-text-2">
             <input
-              id="applicant-email"
-              type="email"
+              type="checkbox"
               required
-              placeholder="you@domain.com"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full rounded-md border border-border bg-surface-3 px-4 py-3 text-sm text-text placeholder-text-3 transition-colors focus:border-secondary focus:outline-none"
+              checked={form.agreeToRules}
+              onChange={(e) => setForm((prev) => ({ ...prev, agreeToRules: e.target.checked }))}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-white"
             />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* GitHub / Portfolio */}
-          <div>
-            <label htmlFor="applicant-portfolio" className="block text-xs font-semibold uppercase tracking-wider text-text-2 mb-2">
-              GitHub or Portfolio URL <span className="text-primary">*</span>
-            </label>
-            <input
-              id="applicant-portfolio"
-              type="url"
-              required
-              placeholder="https://github.com/yourhandle"
-              value={formData.portfolioUrl}
-              onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
-              className="w-full rounded-md border border-border bg-surface-3 px-4 py-3 text-sm text-text placeholder-text-3 transition-colors focus:border-secondary focus:outline-none"
-            />
-          </div>
-
-          {/* Solution Link */}
-          <div>
-            <label htmlFor="applicant-solution" className="block text-xs font-semibold uppercase tracking-wider text-text-2 mb-2">
-              Solution Link or Repo <span className="text-primary">*</span>
-            </label>
-            <input
-              id="applicant-solution"
-              type="url"
-              required
-              placeholder="https://github.com/you/challenge-repo"
-              value={formData.solutionUrl}
-              onChange={(e) => setFormData({ ...formData, solutionUrl: e.target.value })}
-              className="w-full rounded-md border border-border bg-surface-3 px-4 py-3 text-sm text-text placeholder-text-3 transition-colors focus:border-secondary focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Short Note */}
-        <div>
-          <label htmlFor="applicant-note" className="block text-xs font-semibold uppercase tracking-wider text-text-2 mb-2">
-            Brief architectural overview or notes
+            <span>
+              This is my own original work, and I agree to the{' '}
+              <a href="/lab#rules" target="_blank" className="text-white underline underline-offset-4">
+                Startup Lab rules
+              </a>
+              .
+            </span>
           </label>
-          <textarea
-            id="applicant-note"
-            rows={4}
-            placeholder="Summarize your approach, key technical trade-offs, and instructions to run your solution."
-            value={formData.shortNote}
-            onChange={(e) => setFormData({ ...formData, shortNote: e.target.value })}
-            className="w-full rounded-md border border-border bg-surface-3 px-4 py-3 text-sm text-text placeholder-text-3 transition-colors focus:border-secondary focus:outline-none"
-          />
-        </div>
 
-        {/* Agree to rules */}
-        <div className="flex items-start gap-3 pt-2">
-          <input
-            id="agree-rules"
-            type="checkbox"
-            required
-            checked={formData.agreeToRules}
-            onChange={(e) => setFormData({ ...formData, agreeToRules: e.target.checked })}
-            className="mt-1 h-4 w-4 rounded border-border bg-surface-3 text-primary focus:ring-secondary"
-          />
-          <label htmlFor="agree-rules" className="text-xs text-text-2 leading-relaxed">
-            I agree to the <a href="/careers#rules" className="text-warm underline hover:text-white">Startup Lab Rules & Fairness terms</a>. I confirm this submission is my own original work.
-          </label>
-        </div>
+          {status === 'error' && (
+            <p role="alert" className="rounded-md border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-[15px] text-rose-200">
+              {errorMessage}
+            </p>
+          )}
 
-        {/* Error Alert */}
-        {status === 'error' && (
-          <div className="flex items-center gap-3 rounded-md border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-300">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        <Button
-          type="submit"
-          variant="primary"
-          loading={status === 'submitting'}
-          className="w-full sm:w-auto"
-        >
-          <span>Submit your solution</span>
-          <Send size={14} />
-        </Button>
-      </form>
+          <Button type="submit" loading={status === 'submitting'} className="w-full sm:w-auto">
+            <span>{status === 'submitting' ? 'Sending' : 'Send solution'}</span>
+            <ArrowRight size={16} className="btn-arrow" />
+          </Button>
+        </form>
+      )}
     </GlassCard>
   );
 }

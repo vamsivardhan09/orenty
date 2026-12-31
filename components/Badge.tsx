@@ -1,47 +1,21 @@
 import React from 'react';
+import type { ProductStatus } from '@/content/site';
 
-export type BadgeVariant =
-  | 'neutral'
-  | 'live'
-  | 'beta'
-  | 'building'
-  | 'equity'
-  | 'difficulty';
+const statusLabel: Record<ProductStatus, string> = {
+  live: 'Live',
+  client: 'Client project',
+  beta: 'In beta',
+  building: 'In development',
+  idea: 'Idea',
+};
 
-interface BadgeProps {
-  children: React.ReactNode;
-  variant?: BadgeVariant;
-  className?: string;
-}
-
+/** Product status in plain words, with a coloured dot. */
 export default function Badge({
-  children,
-  variant = 'neutral',
+  status,
   className = '',
-}: BadgeProps) {
-  let variantStyle = 'badge-pill';
-
-  switch (variant) {
-    case 'live':
-      variantStyle += ' badge-status-live';
-      break;
-    case 'beta':
-      variantStyle += ' badge-status-beta';
-      break;
-    case 'building':
-      variantStyle += ' badge-status-building';
-      break;
-    case 'equity':
-      variantStyle += ' badge-amber-equity';
-      break;
-    case 'difficulty':
-      variantStyle += ' text-secondary border-secondary/30 bg-secondary/10';
-      break;
-    case 'neutral':
-    default:
-      variantStyle += ' text-text-2 border-surface-border bg-surface-glass';
-      break;
-  }
-
-  return <span className={`${variantStyle} ${className}`}>{children}</span>;
+}: {
+  status: ProductStatus;
+  className?: string;
+}) {
+  return <span className={`badge badge-dot badge-${status} ${className}`}>{statusLabel[status]}</span>;
 }

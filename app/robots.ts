@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { siteContent } from '@/content/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/'],
     },
-    sitemap: 'https://orenty.in/sitemap.xml',
+    sitemap: `${siteContent.meta.siteUrl}/sitemap.xml`,
   };
 }

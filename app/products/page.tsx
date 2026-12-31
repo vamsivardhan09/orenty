@@ -3,150 +3,106 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { siteContent } from '@/content/site';
+import type { Product } from '@/content/site';
+import PageHeader from '@/components/PageHeader';
+import ClosingCta from '@/components/ClosingCta';
 import GlassCard from '@/components/GlassCard';
 import Badge from '@/components/Badge';
 import ProductLogo from '@/components/ProductLogo';
 import Button from '@/components/Button';
-import { Check, ArrowRight } from 'lucide-react';
+import { ProductAction } from '@/components/ProductCard';
+import { ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Products | Proprietary Platforms Built by Orenty',
+  title: 'Products built by Orenty',
   description:
-    'Explore Orenty proprietary products: SyncedIn (AI networking), Fanbase (creator economy), Job Pilot (AI career copilot), Pujari.ai (spiritual tech), and G1 Mart (e-commerce platform).',
+    'SyncedIn, Fanbase, Job Pilot and Pujari.ai: four products designed, built and owned by Orenty. Plus the online store we built for G1 Mart.',
 };
 
-export default function ProductsPage() {
+function ProductPanel({ product, wide = false, first = false }: { product: Product; wide?: boolean; first?: boolean }) {
   return (
-    <div className="relative flex flex-col bg-bg min-h-screen text-text">
-      {/* Background ambient glow */}
-      <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-primary/10 blur-[150px]" />
+    <GlassCard className={`group flex h-full flex-col ${wide ? 'lg:grid lg:grid-cols-2 lg:items-center' : ''}`}>
+      {product.previewImage && (
+        <Link
+          href={`/products/${product.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className={`relative block aspect-[16/10] overflow-hidden bg-surface-3 ${wide ? 'lg:h-full' : ''}`}
+        >
+          <Image
+            src={product.previewImage}
+            alt=""
+            fill
+            sizes="(max-width: 767px) 100vw, 580px"
+            priority={first}
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+          />
+        </Link>
+      )}
 
-      {/* Header */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 pt-16 pb-12 w-full">
-        <div className="max-w-3xl">
-          <span className="eyebrow-label block mb-3">PRODUCTS</span>
-          <h1 className="h1-hero text-text mb-6">
-            Products & Client Platforms.
-          </h1>
-          <p className="sub-paragraph text-text-2">
-            Explore proprietary software built and owned by Orenty, alongside proven client platforms engineered to scale.
-          </p>
+      <div className={`relative flex flex-1 flex-col p-6 sm:p-8 ${wide ? 'lg:p-12' : ''}`}>
+        <div className="mb-5 flex items-center gap-3.5">
+          <ProductLogo slug={product.slug} size={40} />
+          <div>
+            <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-white">{product.name}</h3>
+            <p className="text-[15px] text-text-3">{product.category}</p>
+          </div>
         </div>
-      </section>
+        <p className="mb-7 text-[17px] leading-relaxed text-text-2">{wide ? product.description : product.outcome}</p>
+        <Badge status={product.status} className="mb-7 !text-sm" />
+        <div className="mt-auto flex flex-wrap items-center gap-x-7 gap-y-3">
+          <ProductAction product={product} />
+          <Link href={`/products/${product.slug}`} className="btn-tertiary !min-h-[44px] !text-white">
+            {product.kind === 'client' ? 'View project' : 'View product'}
+            <span className="sr-only">: {product.name}</span>
+            <ArrowRight size={15} className="btn-arrow" />
+          </Link>
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
 
-      {/* Products Grid */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-12 w-full">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {siteContent.products.map((prod) => (
-            <GlassCard
-              key={prod.slug}
-              className="p-8 md:p-10 flex flex-col justify-between h-full"
-            >
-              <div>
-                {/* Product Header */}
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="relative flex items-center justify-center p-2 rounded-lg bg-white/[0.04] border border-white/10"
-                      style={{
-                        boxShadow: `0 0 16px ${prod.accentColor}25`,
-                      }}
-                    >
-                      <ProductLogo slug={prod.slug} size={24} />
-                    </div>
-                    <div>
-                      <h2 className="h3-card text-text">
-                        {prod.name}
-                      </h2>
-                      <span className="text-xs text-text-3 font-mono">
-                        {prod.category}
-                      </span>
-                    </div>
-                  </div>
+export default function ProductsPage() {
+  const own = siteContent.products.filter((p) => p.kind === 'own');
+  const client = siteContent.products.filter((p) => p.kind === 'client');
 
-                  <Badge variant={prod.status === 'live' ? 'live' : 'building'} className="text-xs">
-                    {prod.status === 'live' ? 'Live · Client Platform' : prod.status}
-                  </Badge>
-                </div>
+  return (
+    <>
+      <PageHeader
+        title="Products we build and own."
+        intro="Four products of our own, all in active development. Join a waitlist and we email you when early access opens."
+      />
 
-                {/* Clean Device Mockup Frame */}
-                {prod.previewImage && (
-                  <div className="relative h-52 sm:h-56 w-full overflow-hidden rounded-lg border border-white/[0.08] bg-black/40 mb-6 shadow-sm">
-                    <Image
-                      src={prod.previewImage}
-                      alt={`${prod.name} Interface`}
-                      fill
-                      className="object-cover object-top transition-transform duration-500 hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  </div>
-                )}
-
-                {/* Outcome line */}
-                <p className="text-base text-text-2 leading-relaxed mb-6 font-normal">
-                  {prod.outcome}
-                </p>
-
-                {/* Feature bullets */}
-                <ul className="space-y-3 mb-8 pt-4 border-t border-border">
-                  {prod.features.map((feat, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-text-3 font-normal leading-relaxed">
-                      <Check size={16} className="text-secondary shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Action buttons: Status-based CTA + View Details */}
-              <div className="pt-5 border-t border-border flex flex-col sm:flex-row items-center gap-4">
-                {prod.status === 'live' && prod.websiteUrl ? (
-                  <a
-                    href={prod.websiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary w-full sm:w-auto text-sm"
-                  >
-                    <span>{prod.ctaLabel}</span>
-                    <ArrowRight size={14} className="btn-arrow" />
-                  </a>
-                ) : (
-                  <Button
-                    href={`/products/${prod.slug}#waitlist`}
-                    variant="primary"
-                    className="w-full sm:w-auto"
-                  >
-                    <span>{prod.ctaLabel}</span>
-                    <ArrowRight size={14} className="btn-arrow" />
-                  </Button>
-                )}
-                <Link
-                  href={`/products/${prod.slug}`}
-                  className="btn-tertiary text-sm text-text-2 hover:text-text"
-                >
-                  <span>View product details</span>
-                  <ArrowRight size={14} className="btn-arrow" />
-                </Link>
-              </div>
-            </GlassCard>
+      <section className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-12 lg:pb-28">
+        <h2 className="sr-only">Our products</h2>
+        <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
+          {own.map((product, index) => (
+            <ProductPanel key={product.slug} product={product} first={index === 0} />
           ))}
         </div>
       </section>
 
-      {/* Startup Lab link */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-16 w-full border-t border-border text-center">
-        <h2 className="h2-section text-text mb-4">
-          Want to build these products with us?
-        </h2>
-        <p className="sub-paragraph text-text-2 max-w-xl mx-auto mb-8">
-          In our Startup Lab, top builders solve architecture challenges and may earn ownership in what we launch.
-        </p>
-        <Button href="/careers" variant="secondary">
-          <span>Explore Startup Lab challenges</span>
-          <ArrowRight size={15} className="btn-arrow" />
-        </Button>
+      <section className="border-t border-border">
+        <div className="mx-auto w-full max-w-7xl px-6 py-20 lg:px-12 lg:py-28">
+          <h2 className="h2-section mb-10 lg:mb-12">Built for a client.</h2>
+          <div className="grid gap-5">
+            {client.map((product) => (
+              <ProductPanel key={product.slug} product={product} wide />
+            ))}
+          </div>
+        </div>
       </section>
-    </div>
+
+      <ClosingCta
+        title="Want to build these products with us?"
+        text="In our Startup Lab, builders solve real product problems and can earn ownership in what we launch."
+      >
+        <Button href="/lab">
+          <span>See open challenges</span>
+          <ArrowRight size={16} className="btn-arrow" />
+        </Button>
+      </ClosingCta>
+    </>
   );
 }

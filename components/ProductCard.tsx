@@ -1,111 +1,74 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from '@/content/site';
+import { liveUrl } from '@/content/site';
 import GlassCard from './GlassCard';
 import ProductLogo from './ProductLogo';
-import { ArrowUpRight } from 'lucide-react';
+import Badge from './Badge';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-interface ProductCardProps {
-  product: Product;
-  className?: string;
+/** Status-matched action: visit when live, waitlist for our own products, otherwise the project page. */
+export function ProductAction({ product, className = '' }: { product: Product; className?: string }) {
+  const visitUrl = liveUrl(product);
+
+  if (visitUrl) {
+    return (
+      <a href={visitUrl} target="_blank" rel="noopener noreferrer" className={`btn-secondary ${className}`}>
+        {product.kind === 'client' ? 'Visit live store' : 'Open the app'}
+        <ArrowUpRight size={15} />
+      </a>
+    );
+  }
+  if (product.kind === 'own') {
+    return (
+      <Link href={`/products/${product.slug}#waitlist`} className={`btn-secondary ${className}`}>
+        Join the waitlist
+      </Link>
+    );
+  }
+  return null;
 }
 
-export default function ProductCard({ product, className = '' }: ProductCardProps) {
+export default function ProductCard({ product }: { product: Product }) {
   return (
-    <GlassCard
-      className={`group relative flex flex-col justify-between p-6 sm:p-7 h-full transition-all duration-300 ${className}`}
-      accentColor={product.accentColor}
-    >
-      {/* Subtle top HUD corner */}
-      <div className="hud-corner-tl opacity-0 group-hover:opacity-100 transition-opacity" />
-      <div className="hud-corner-br opacity-0 group-hover:opacity-100 transition-opacity" />
-
-      <div>
-        {/* Card Header: Product Brand, Category & Status Badge */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="relative flex items-center justify-center p-2 rounded-xl bg-surface-3 border border-border"
-              style={{
-                
-              }}
-            >
-              <ProductLogo slug={product.slug} size={22} />
-            </div>
-            <div>
-              <h3 className="h3-card text-text group-hover:text-white transition-colors">
-                {product.name}
-              </h3>
-              <span className="text-xs font-mono uppercase tracking-wider text-text-3">
-                {product.category}
-              </span>
-            </div>
-          </div>
-
-          {/* Status Pill */}
-          <span
-            className="px-2.5 py-1 text-xs font-mono font-semibold rounded-full border border-border shrink-0"
-            style={{
-              color: product.accentColor,
-              borderColor: `${product.accentColor}40`,
-              backgroundColor: `${product.accentColor}12`,
-            }}
-          >
-            ● {product.status === 'live' ? 'Live · Client Work' : product.status}
-          </span>
-        </div>
-
-        {/* 16:9 Widescreen Device Frame */}
-        {product.previewImage && (
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md border border-border bg-surface-3/60 mb-5 shadow-inner">
-            <Image
-              src={product.previewImage}
-              alt={`${product.name} Interface`}
-              fill
-              loading="eager"
-              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-2/80 via-transparent to-transparent" />
-          </div>
-        )}
-
-        {/* Outcome line */}
-        <p className="text-[14.5px] text-text-2 leading-relaxed font-normal mb-5">
-          {product.outcome}
-        </p>
-      </div>
-
-      {/* Bottom Actions: Single Clean Row */}
-      <div className="pt-4 border-t border-border/70 flex items-center justify-between gap-4">
-        {product.status === 'live' && product.websiteUrl ? (
-          <a
-            href={product.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary text-xs py-2 px-4 min-h-[38px] flex items-center justify-center font-medium gap-1"
-          >
-            <span>{product.ctaLabel}</span>
-            <ArrowUpRight size={13} />
-          </a>
-        ) : (
-          <Link
-            href={`/products/${product.slug}#waitlist`}
-            className="btn-secondary text-xs py-2 px-4 min-h-[38px] flex items-center justify-center font-medium"
-          >
-            <span>{product.ctaLabel}</span>
-          </Link>
-        )}
-
+    <GlassCard enableTilt className="group flex h-full flex-col p-5">
+      {product.previewImage && (
         <Link
           href={`/products/${product.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-3 hover:text-text transition-colors"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative mb-5 block aspect-[16/10] w-full overflow-hidden rounded-md bg-surface-3 lg:max-h-[max(120px,calc(100svh-484px))]"
         >
-          <span>View details</span>
-          <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <Image
+            src={product.previewImage}
+            alt=""
+            fill
+            sizes="(max-width: 1023px) 420px, 360px"
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
+        </Link>
+      )}
+
+      <div className="mb-3 flex items-center gap-3">
+        <ProductLogo slug={product.slug} size={34} />
+        <div className="min-w-0">
+          <h3 className="h3-card">{product.name}</h3>
+          <p className="text-sm text-text-3">{product.category}</p>
+        </div>
+      </div>
+
+      <p className="mb-5 text-[15px] leading-relaxed text-text-2">{product.outcome}</p>
+
+      <div className="mt-auto flex min-h-[40px] flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <Badge status={product.status} />
+        <Link
+          href={`/products/${product.slug}`}
+          className="btn-tertiary !text-white"
+          aria-label={`View ${product.name}`}
+        >
+          {product.kind === 'client' ? 'View project' : 'View product'}
+          <ArrowRight size={15} className="btn-arrow" />
         </Link>
       </div>
     </GlassCard>

@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import { siteContent } from '@/content/site';
@@ -9,49 +7,28 @@ import DesktopProductScroller from './DesktopProductScroller';
 import { ArrowRight } from 'lucide-react';
 
 export default function ProductsSection() {
-  const { productsSection } = siteContent;
+  const { headline, subheadline, items } = siteContent.productsSection;
 
   return (
-    <section
-      id="products"
-      className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-16 lg:py-20 w-full border-t border-border"
-    >
-      {/* Mobile & Tablet (< 1024px): Overlapping Vertical Placard Stack */}
-      <div className="block lg:hidden">
-        <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
-                        <h2 className="h2-section max-w-xl text-text mb-3">
-              {productsSection.headline}
-            </h2>
-            <p className="sub-paragraph max-w-xl text-text-2">
-              {productsSection.subheadline}
-            </p>
-          </div>
-
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-text-2 hover:text-white transition-colors shrink-0"
-          >
-            <span>View all products</span>
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-
-        <StackContainer totalCards={productsSection.items.length}>
-          {productsSection.items.map((prod) => (
-            <ProductCard key={prod.slug} product={prod} />
+    <section id="products" className="relative z-10 border-t border-border py-20 lg:py-24">
+      {/* Phones and tablets: cards stack over each other */}
+      <div className="px-6 lg:hidden">
+        <h2 className="h2-section mb-4 max-w-xl">{headline}</h2>
+        <p className="sub-paragraph mb-10 max-w-xl">{subheadline}</p>
+        <StackContainer>
+          {items.map((product) => (
+            <ProductCard key={product.slug} product={product} />
           ))}
         </StackContainer>
+        <Link href="/products" className="btn-secondary mt-10 w-full sm:w-auto">
+          View all products
+          <ArrowRight size={15} />
+        </Link>
       </div>
 
-      {/* Laptop & Desktop (>= 1024px): Single-Row Scroll-Pinned Horizontal Showcase */}
+      {/* Laptops: one row that moves sideways as you scroll */}
       <div className="hidden lg:block">
-        <DesktopProductScroller
-          items={productsSection.items}
-          eyebrow={productsSection.eyebrow}
-          headline={productsSection.headline}
-          subheadline={productsSection.subheadline}
-        />
+        <DesktopProductScroller items={items} headline={headline} subheadline={subheadline} />
       </div>
     </section>
   );

@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     if (!rateCheck.success) {
       return NextResponse.json(
-        { error: 'Rate limit exceeded. Please wait a moment before trying again.' },
+        { error: 'You have sent several messages in a short time. Please wait a minute and try again.' },
         { status: 429 }
       );
     }

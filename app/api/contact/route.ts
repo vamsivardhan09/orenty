@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     if (!rateCheck.success) {
       return NextResponse.json(
-        { error: 'Rate limit exceeded. Please wait a moment before trying again.' },
+        { error: 'You have sent several messages in a short time. Please wait a minute and try again.' },
         { status: 429 }
       );
     }
@@ -45,12 +45,13 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Store in Supabase or fallback log
+    // The contacts table has no phone column, so the number travels with the message.
+    const phoneLine = phone?.trim() ? `\n\nPhone / WhatsApp: ${phone.trim()}` : '';
     const payload = {
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      phone: phone?.trim() || null,
       service: need?.trim() || service?.trim() || 'Web Development',
-      details: messageContent.trim(),
+      details: messageContent.trim() + phoneLine,
       budget: budget?.trim() || null,
       status: 'pending',
     };

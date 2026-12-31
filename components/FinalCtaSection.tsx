@@ -1,106 +1,47 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import { siteContent } from '@/content/site';
-import GlassCard from './GlassCard';
 import Button from './Button';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function FinalCtaSection() {
   const { finalCta } = siteContent;
 
   return (
-    <section id="final-cta" className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-24 lg:py-32 w-full border-t border-border">
-      <GlassCard className="group relative p-10 md:p-16 lg:p-20 text-center overflow-hidden max-w-5xl mx-auto shadow-2xl">
-        {/* Layer 1: Atmospheric Background Image with Decreased Opacity */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <section id="final-cta" className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 lg:px-12 lg:pb-32">
+      <div className="relative overflow-hidden rounded-[28px] border border-border bg-[#050507]">
+        <div
+          className="absolute inset-x-0 top-0 h-[300px] [mask-image:linear-gradient(to_bottom,#000_50%,transparent)] lg:inset-y-0 lg:left-[34%] lg:right-0 lg:h-auto lg:[mask-image:linear-gradient(to_right,transparent,#000_38%)]"
+          aria-hidden="true"
+        >
           <Image
             src="/cta-iconic-bg.jpg"
-            alt="Futuristic architectural monolith representing iconic digital products"
+            alt=""
             fill
-            sizes="(max-width: 1200px) 100vw, 1200px"
-            className="object-cover object-center opacity-25 transition-transform duration-1000 ease-out group-hover:scale-105"
-            priority={false}
-          />
-          {/* Layer 2: Radial Vignette & Gradient Mask to preserve high text contrast */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 50%, rgba(5, 5, 10, 0.40) 0%, rgba(5, 5, 10, 0.88) 75%, #05050A 100%)',
-            }}
-          />
-          {/* Layer 3: Ultra-Subtle Architectural Grid Pattern */}
-          <div
-            className="absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(255, 255, 255, 0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
-            }}
+            sizes="(max-width: 1023px) 100vw, 800px"
+            className="object-cover object-[50%_60%] brightness-[1.35] contrast-[1.1] grayscale"
           />
         </div>
 
-        {/* Ambient Top Hairline Refraction */}
-        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent z-10" />
-
-        {/* Corner HUD Accents */}
-        <div className="pointer-events-none absolute top-5 left-5 text-white/30 font-mono text-xs tracking-widest hidden sm:block z-10">
-          ┌ ICONIC.STUDIO
-        </div>
-        <div className="pointer-events-none absolute top-5 right-5 text-white/30 font-mono text-xs tracking-widest hidden sm:block z-10">
-          // 2026 ┐
-        </div>
-
-        {/* Foreground Content */}
-        <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
-          <h2 className="h2-section text-text mb-4 max-w-xl font-bold tracking-tight">
-            Let&apos;s build something <span className="text-white font-extrabold">iconic.</span>
-          </h2>
-
-          <p className="sub-paragraph text-text-2 mb-8 max-w-lg font-normal leading-relaxed text-balance">
-            {finalCta.subheadline}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-8">
-            <Button
-              href={finalCta.ctaPrimary.href}
-              variant="primary"
-              className="w-full sm:w-auto shadow-lg hover:shadow-xl"
-            >
+        <div className="relative max-w-2xl px-6 pb-10 pt-[270px] sm:px-10 lg:px-16 lg:py-28">
+          <h2 className="h2-section mb-5">{finalCta.headline}</h2>
+          <p className="sub-paragraph mb-9 max-w-lg !text-[#c9c9d0]">{finalCta.subheadline}</p>
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row">
+            <Button href={finalCta.ctaPrimary.href}>
               <span>{finalCta.ctaPrimary.label}</span>
-              <ArrowRight size={16} className="btn-arrow ml-1" />
+              <ArrowRight size={16} className="btn-arrow" />
             </Button>
-
-            <Button
-              href={finalCta.ctaSecondary.href}
-              variant="secondary"
-              className="w-full sm:w-auto"
-            >
+            <Button href={finalCta.ctaSecondary.href} variant="secondary">
               <span>{finalCta.ctaSecondary.label}</span>
             </Button>
           </div>
-
-          {/* Reassurance Micro-Row (Trust signals) */}
-          <div className="flex flex-wrap items-center justify-center gap-y-2 gap-x-5 text-xs text-text-3 font-medium pt-3 border-t border-white/5 w-full">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-neutral-300" />
-              <span>Direct engineer access</span>
-            </div>
-            <span className="text-white/10 hidden sm:inline">•</span>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-neutral-300" />
-              <span>24h response time</span>
-            </div>
-            <span className="text-white/10 hidden sm:inline">•</span>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-emerald-400/80" />
-              <span>Full IP ownership</span>
-            </div>
-          </div>
+          <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-text-2">
+            {finalCta.assurances.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </div>
-      </GlassCard>
+      </div>
     </section>
   );
 }

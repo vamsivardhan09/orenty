@@ -8,6 +8,8 @@ import SmoothScroll from '@/components/SmoothScroll';
 import LoadingScreen from '@/components/LoadingScreen';
 import { siteContent } from '@/content/site';
 
+const { meta, footer, contact } = siteContent;
+
 const fontDisplay = Sora({
   subsets: ['latin'],
   variable: '--font-display',
@@ -25,52 +27,29 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://orenty.in'),
+  metadataBase: new URL(meta.siteUrl),
   title: {
-    default: 'Orenty | Software for ambitious businesses and products of our own',
+    default: meta.title,
     template: '%s | Orenty',
   },
-  description: siteContent.meta.description,
-  keywords: [
-    'Orenty',
-    'Orenty Software Solutions',
-    'Startup Lab',
-    'AI Automation',
-    'Web Development',
-    'Mobile Apps',
-    'SyncedIn',
-    'Fanbase',
-    'Job Pilot',
-    'Pujari.ai',
-  ],
+  description: meta.description,
+  // './' resolves to the current page, so every route gets its own canonical address
+  alternates: { canonical: './' },
   authors: [{ name: 'Orenty' }],
   creator: 'Orenty',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://orenty.in',
+    url: './',
     siteName: 'Orenty',
-    title: 'Orenty | Software for ambitious businesses and products of our own',
-    description: siteContent.meta.description,
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Orenty',
-      },
-    ],
+    images: [{ url: '/share-preview.jpg', width: 1200, height: 630, alt: 'Orenty' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Orenty | Software for ambitious businesses and products of our own',
-    description: siteContent.meta.description,
-    images: ['/og-image.png'],
+    images: ['/share-preview.jpg'],
   },
   icons: {
     icon: [
@@ -85,40 +64,41 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Orenty',
+  url: meta.siteUrl,
+  logo: `${meta.siteUrl}/brand/orenty-logo-black.png`,
+  description: meta.description,
+  email: contact.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+  sameAs: footer.socials.map((s) => s.href),
+};
+
+// Runs before first paint: plays the logo intro on the first home page visit of a session.
+const introScript = `try{if(location.pathname==='/'&&!sessionStorage.getItem('orenty_intro_played')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.dataset.intro='';sessionStorage.setItem('orenty_intro_played','true')}}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       className={`${fontDisplay.variable} ${fontBody.variable} dark`}
+      suppressHydrationWarning
     >
-      <body className="bg-bg font-body text-text selection:bg-primary/40 selection:text-white">
+      <body className="bg-bg font-body text-text selection:bg-white selection:text-black">
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <LoadingScreen />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Organization',
-              name: 'Orenty',
-              url: 'https://orenty.in',
-              logo: 'https://orenty.in/brand/orenty-logo-white.svg',
-              description:
-                'Orenty builds software for businesses, builds products of its own, and runs an open Startup Lab where builders can earn ownership.',
-              sameAs: [
-                'https://github.com/orenty',
-                'https://x.com/orenty',
-                'https://linkedin.com/company/orenty',
-              ],
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
         />
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-md">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-black"
+        >
           Skip to main content
         </a>
-        <LoadingScreen />
         <CustomCursor />
         <SmoothScroll>
           <Navbar />

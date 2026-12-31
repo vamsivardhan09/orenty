@@ -1,13 +1,10 @@
-'use client';
-
 import React from 'react';
-import { ShieldCheck, Scale, FileText, AlertTriangle } from 'lucide-react';
 
 const rules = [
   {
     title: 'Who can apply?',
     content:
-      'The Startup Lab is open to developers, product designers, AI engineers, and growth builders anywhere in the world. There are no educational or credential requirements — only the quality of your thinking and execution.',
+      'The Startup Lab is open to developers, product designers, AI engineers, and growth builders anywhere in the world. There are no educational or credential requirements, only the quality of your thinking and execution.',
   },
   {
     title: 'How are solutions evaluated?',
@@ -36,43 +33,19 @@ const rules = [
   },
 ];
 
+/** Startup Lab rules, linked from every submission form as /lab#rules. */
 export default function RulesAndFairness() {
   return (
-    <div id="rules" className="w-full">
-      <div className="rounded-card border border-border bg-surface-2 p-8 md:p-12">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 rounded-xl bg-warm/10 text-warm flex items-center justify-center border border-warm/30">
-            <Scale size={20} />
+    <div id="rules" className="mt-16 lg:mt-20">
+      <h2 className="mb-8 font-display text-2xl font-semibold tracking-tight text-white lg:mb-10">Rules and fairness</h2>
+      <dl className="grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+        {rules.map((rule) => (
+          <div key={rule.title} className="border-t border-border pt-6">
+            <dt className="mb-3 text-[17px] font-semibold text-white">{rule.title}</dt>
+            <dd className="text-[15px] leading-relaxed text-text-2">{rule.content}</dd>
           </div>
-          <div>
-            <span className="text-xs uppercase tracking-wider text-warm font-semibold block">
-              TRANSPARENCY & LEGAL HYGIENE
-            </span>
-            <h2 className="h3-card text-text">
-              Rules & Fairness Policy
-            </h2>
-          </div>
-        </div>
-
-        {/* Transparency Notice */}
-        <div className="inline-flex items-center gap-2 rounded-md border border-warm/30 bg-warm/10 px-4 py-2.5 text-xs text-warm mb-8">
-          <AlertTriangle size={15} className="shrink-0" />
-          <span>Milestone deliverables, scope, and contributor terms are formally documented before project commencement.</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {rules.map((rule, idx) => (
-            <div key={idx} className="border-t border-border/60 pt-5">
-              <h3 className="text-base font-semibold text-text mb-2">
-                {rule.title}
-              </h3>
-              <p className="text-sm text-text-2 leading-relaxed font-normal">
-                {rule.content}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+        ))}
+      </dl>
     </div>
   );
 }

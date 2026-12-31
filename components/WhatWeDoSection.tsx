@@ -1,93 +1,39 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import GlassCard from './GlassCard';
-import { Terminal, Layers, Lightbulb, ArrowUpRight } from 'lucide-react';
+import { siteContent } from '@/content/site';
+import { ArrowRight, Layers, Lightbulb, Terminal } from 'lucide-react';
 
-const divisions = [
-  {
-    index: '01',
-    icon: Terminal,
-    title: 'Software for businesses',
-    description: 'Websites, web apps, mobile apps and AI automation engineered for your business goals.',
-    linkText: 'Explore software solutions',
-    linkHref: '/services',
-    tag: 'CLIENT SERVICES',
-  },
-  {
-    index: '02',
-    icon: Layers,
-    title: 'Products we build',
-    description: 'SyncedIn, Fanbase, Job Pilot and Pujari.ai — built, owned and scaled in-house by Orenty.',
-    linkText: 'Explore our product suite',
-    linkHref: '/products',
-    tag: 'IN-HOUSE VENTURES',
-  },
-  {
-    index: '03',
-    icon: Lightbulb,
-    title: 'Startup Lab',
-    description: 'Solve real startup challenges. The best builders and engineers earn co-founding ownership.',
-    linkText: 'Explore open challenges',
-    linkHref: '/lab',
-    tag: 'INCUBATION & EQUITY',
-  },
-];
+const icons = [Terminal, Layers, Lightbulb];
 
 export default function WhatWeDoSection() {
+  const { divisions } = siteContent;
+
   return (
-    <section className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 py-16 lg:py-24 w-full">
-      <div className="mb-10 lg:mb-12">
-        <h2 className="h2-section max-w-xl text-white">
-          Three divisions, one mission: building what matters.
-        </h2>
-      </div>
+    <section className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 lg:px-12 lg:py-32">
+      <h2 className="h2-section reveal mb-12 max-w-2xl lg:mb-16">{divisions.headline}</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 w-full">
-        {divisions.map((div) => {
-          const Icon = div.icon;
+      <div className="grid divide-y divide-border border-y border-border md:grid-cols-3 md:divide-x md:divide-y-0">
+        {divisions.items.map((item, idx) => {
+          const Icon = icons[idx];
           return (
-            <GlassCard
-              key={div.title}
-              className="group relative flex flex-col justify-between p-6 md:p-8 min-h-[280px] rounded-[20px] border border-white/[0.08] bg-[#08080C]/80 backdrop-blur-xl transition-all duration-300 hover:border-white/25 shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex flex-col py-9 transition-colors md:px-8 md:py-12 md:first:pl-0 md:last:pr-0 lg:px-10"
             >
-              {/* Corner HUD accent */}
-              <div className="hud-corner-tl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="hud-corner-br opacity-0 group-hover:opacity-100 transition-opacity" />
-
-              <div>
-                <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08] mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <Icon size={16} className="text-neutral-400 group-hover:text-white transition-colors" />
-                    <span className="text-xs font-mono tracking-widest text-neutral-400 font-medium uppercase">
-                      DIVISION // {div.index}
-                    </span>
-                  </div>
-                  <span className="text-xs font-mono uppercase tracking-wider text-neutral-400">
-                    {div.tag}
-                  </span>
-                </div>
-
-                <h3 className="h3-card text-white mb-3 group-hover:text-white transition-colors">
-                  {div.title}
-                </h3>
-
-                <p className="text-[14.5px] text-neutral-400 leading-relaxed font-normal mb-6">
-                  {div.description}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-white/[0.08]">
-                <Link
-                  href={div.linkHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-400 group-hover:text-white transition-colors"
-                >
-                  <span>{div.linkText}</span>
-                  <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-            </GlassCard>
+              <Icon
+                size={26}
+                strokeWidth={1.4}
+                className="mb-8 text-text-3 transition-colors duration-300 group-hover:text-white"
+                aria-hidden="true"
+              />
+              <h3 className="mb-3 font-display text-2xl font-semibold tracking-tight text-white">{item.title}</h3>
+              <p className="mb-8 max-w-sm text-base leading-relaxed text-text-2">{item.description}</p>
+              <span className="mt-auto inline-flex items-center gap-2 text-[15px] font-medium text-white">
+                {item.linkText}
+                <ArrowRight size={15} className="btn-arrow" />
+              </span>
+            </Link>
           );
         })}
       </div>
